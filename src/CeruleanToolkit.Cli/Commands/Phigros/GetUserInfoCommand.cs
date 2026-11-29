@@ -14,8 +14,7 @@ internal sealed class GetUserInfoCommand : Command
         Aliases.Add("usr-info");
 
         SetAction(async (parseResult, cancellationToken) =>
-        {
-            return PhigrosPrintingHelper.ShowUserInfo(await phigrosService.GetUserInfoAsync());
-        });
+            await PhigrosTipHelper.RunAsync(async () =>
+                PhigrosPrintingHelper.ShowUserInfo(await phigrosService.GetUserInfoAsync())));
     }
 }
