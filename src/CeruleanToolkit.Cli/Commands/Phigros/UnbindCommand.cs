@@ -11,8 +11,7 @@ internal sealed class UnbindCommand : Command
         : base("unbind", "解绑账号命令")
     {
         SetAction(parseResult =>
-        {
-            return phigrosService.Unbind(configService.GetConfig());
-        });
+            PhigrosTipHelper.Run(() =>
+                phigrosService.Unbind(configService.GetConfig())));
     }
 }

@@ -28,28 +28,31 @@ internal sealed class BindCommand : Command
 
         SetAction(async (parseResult, cancellationToken) =>
         {
-            int specifiedCount = 0;
-
-            if (parseResult.GetValue(sessionTokenOption))
-                specifiedCount++;
-
-            if (parseResult.GetValue(taptapOption))
-                specifiedCount++;
-
-            if (specifiedCount > 1)
+            return await PhigrosTipHelper.RunAsync(async () =>
             {
-                AnsiConsole.MarkupLine("[red]--session-token、--taptap 只能指定其一哦~~~[/]");
-                return 1;
-            }
+                int specifiedCount = 0;
 
-            // 根据指定的选项执行对应逻辑
-            if (parseResult.GetValue(sessionTokenOption))
+                if (parseResult.GetValue(sessionTokenOption))
+                    specifiedCount++;
+
+                if (parseResult.GetValue(taptapOption))
+                    specifiedCount++;
+
+                if (specifiedCount > 1)
+                {
+                    AnsiConsole.MarkupLine("[red]--session-token、--taptap 只能指定其一哦~~~[/]");
+                    return 1;
+                }
+
+                // 根据指定的选项执行对应逻辑
+                if (parseResult.GetValue(sessionTokenOption))
+                    return await phigrosService.BindWithSessionTokenAsync();
+
+                if (parseResult.GetValue(taptapOption))
+                    return await phigrosService.BindWithTaptapAsync();
+
                 return await phigrosService.BindWithSessionTokenAsync();
-
-            if (parseResult.GetValue(taptapOption))
-                return await phigrosService.BindWithTaptapAsync();
-
-            return await phigrosService.BindWithSessionTokenAsync();
+            });
         });
     }
 }

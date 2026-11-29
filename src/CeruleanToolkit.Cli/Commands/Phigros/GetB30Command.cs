@@ -12,6 +12,7 @@ internal sealed class GetB30Command : Command
     {
         Aliases.Add("盖特比三零");
 
-        SetAction((_, _) => phigrosService.GetB30Async());
+        SetAction(async (_, _) =>
+            await PhigrosTipHelper.RunAsync(() => phigrosService.GetB30Async()));
     }
 }
