@@ -1,5 +1,6 @@
 using CeruleanToolkit.Core.Attributes;
 using CeruleanToolkit.Core.Interfaces;
+using Spectre.Console;
 using System.CommandLine;
 
 namespace CeruleanToolkit.Cli.Commands.Phigros;
@@ -13,6 +14,17 @@ internal sealed class GetB30Command : Command
         Aliases.Add("盖特比三零");
 
         SetAction(async (_, _) =>
-            await PhigrosTipHelper.RunAsync(() => phigrosService.GetB30Async()));
+            await PhigrosTipHelper.RunAsync(async () =>
+            {
+                try
+                {
+                    return await phigrosService.GetB30Async();
+                }
+                catch (Exception ex)
+                {
+                    AnsiConsole.MarkupLine($"[red]获取 B30 失败：{Markup.Escape(ex.Message)}[/]");
+                    return 1;
+                }
+            }));
     }
 }

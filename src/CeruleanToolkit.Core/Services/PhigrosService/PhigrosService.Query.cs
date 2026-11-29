@@ -125,7 +125,7 @@ public sealed partial class PhigrosService
                 parsedDifficulty = "[#FF69B4]Legacy[/]";
                 break;
             case Difficulty.SP:
-                parsedDifficulty = "[#FF69B4n]SP[/]";
+                parsedDifficulty = "[#FF69B4]SP[/]";
                 break;
             default:
                 parsedDifficulty = "[white]?[/]";
