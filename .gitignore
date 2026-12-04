@@ -12,6 +12,9 @@
  
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
+
+# launchSettings 可能包含本地调试参数或凭证，不纳入版本控制
+**/Properties/launchSettings.json
  
 # Build results
 [Dd]ebug/

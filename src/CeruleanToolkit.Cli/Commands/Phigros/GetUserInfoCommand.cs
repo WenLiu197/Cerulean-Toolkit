@@ -1,6 +1,7 @@
 using CeruleanToolkit.Core.Attributes;
 using CeruleanToolkit.Core.Helpers.Pringting;
 using CeruleanToolkit.Core.Interfaces;
+using Spectre.Console;
 using System.CommandLine;
 
 namespace CeruleanToolkit.Cli.Commands.Phigros;
@@ -15,6 +16,16 @@ internal sealed class GetUserInfoCommand : Command
 
         SetAction(async (parseResult, cancellationToken) =>
             await PhigrosTipHelper.RunAsync(async () =>
-                PhigrosPrintingHelper.ShowUserInfo(await phigrosService.GetUserInfoAsync())));
+            {
+                try
+                {
+                    return PhigrosPrintingHelper.ShowUserInfo(await phigrosService.GetUserInfoAsync());
+                }
+                catch (Exception ex)
+                {
+                    AnsiConsole.MarkupLine($"[red]获取用户信息失败：{Markup.Escape(ex.Message)}[/]");
+                    return 1;
+                }
+            }));
     }
 }

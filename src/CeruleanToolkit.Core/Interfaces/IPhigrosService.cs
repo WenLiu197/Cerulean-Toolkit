@@ -4,7 +4,7 @@ namespace CeruleanToolkit.Core.Interfaces;
 
 public interface IPhigrosService
 {
-    Task<int> BindWithSessionTokenAsync();
+    Task<int> BindWithSessionTokenAsync(string? sessionToken = null);
 
     Task<int> BindWithTaptapAsync();
 

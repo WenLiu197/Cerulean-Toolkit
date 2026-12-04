@@ -11,10 +11,16 @@ internal sealed class BindCommand : Command
     public BindCommand(IPhigrosService phigrosService)
         : base("bind", "绑定账号命令，获取 sessionToken 并保存到程序配置中")
     {
-        Option<bool> sessionTokenOption = new("--session-token", ["-s"])
+        Argument<string?> sessionTokenArgument = new("sessionToken")
         {
-            Description = "直接输入 sessionToken 绑定（默认行为，可不指定）",
-            Arity = ArgumentArity.Zero
+            Description = "直接指定 25 字符的 sessionToken；省略时进入交互输入",
+            Arity = ArgumentArity.ZeroOrOne
+        };
+
+        Option<string?> sessionTokenOption = new("--session-token", ["-s"])
+        {
+            Description = "直接指定 25 字符的 sessionToken（等价于位置参数）",
+            Arity = ArgumentArity.ZeroOrOne
         };
 
         Option<bool> taptapOption = new("--taptap", ["-t"])
@@ -23,6 +29,7 @@ internal sealed class BindCommand : Command
             Arity = ArgumentArity.Zero
         };
 
+        Add(sessionTokenArgument);
         Add(sessionTokenOption);
         Add(taptapOption);
 
@@ -30,28 +37,31 @@ internal sealed class BindCommand : Command
         {
             return await PhigrosTipHelper.RunAsync(async () =>
             {
-                int specifiedCount = 0;
+                string? argumentToken = parseResult.GetValue(sessionTokenArgument);
+                string? optionToken = parseResult.GetValue(sessionTokenOption);
+                bool useTaptap = parseResult.GetValue(taptapOption);
 
-                if (parseResult.GetValue(sessionTokenOption))
-                    specifiedCount++;
-
-                if (parseResult.GetValue(taptapOption))
-                    specifiedCount++;
-
-                if (specifiedCount > 1)
+                if (!string.IsNullOrWhiteSpace(argumentToken) &&
+                    !string.IsNullOrWhiteSpace(optionToken))
                 {
-                    AnsiConsole.MarkupLine("[red]--session-token、--taptap 只能指定其一哦~~~[/]");
+                    AnsiConsole.MarkupLine("[red]sessionToken 只能指定一次[/]");
                     return 1;
                 }
 
-                // 根据指定的选项执行对应逻辑
-                if (parseResult.GetValue(sessionTokenOption))
-                    return await phigrosService.BindWithSessionTokenAsync();
+                string? token = string.IsNullOrWhiteSpace(argumentToken)
+                    ? optionToken
+                    : argumentToken;
 
-                if (parseResult.GetValue(taptapOption))
+                if (useTaptap && !string.IsNullOrWhiteSpace(token))
+                {
+                    AnsiConsole.MarkupLine("[red]--taptap 和 sessionToken 只能指定其一哦~~~[/]");
+                    return 1;
+                }
+
+                if (useTaptap)
                     return await phigrosService.BindWithTaptapAsync();
 
-                return await phigrosService.BindWithSessionTokenAsync();
+                return await phigrosService.BindWithSessionTokenAsync(token);
             });
         });
     }
