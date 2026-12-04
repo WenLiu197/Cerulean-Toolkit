@@ -1,10 +1,10 @@
 using CeruleanToolkit.Cli.Commands;
 using CeruleanToolkit.Core;
-using CeruleanToolkit.Core.Helpers;
 using CeruleanToolkit.Core.Interfaces;
 using CeruleanToolkit.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using System.Text;
 
 // 服务注册
@@ -12,7 +12,9 @@ var configService = new ConfigService();
 configService.Init();
 
 var builder = Host.CreateApplicationBuilder();
-LoggingHelper.Configure(builder.Logging, configService);
+
+// 暂时移除 Host 默认日志输出，后续由项目自己的日志实现接管。
+builder.Logging.ClearProviders();
 builder.Services.AddSingleton<IConfigService>(configService);
 builder.Services.AddAllServices();
 builder.Services.AddAllCommands();

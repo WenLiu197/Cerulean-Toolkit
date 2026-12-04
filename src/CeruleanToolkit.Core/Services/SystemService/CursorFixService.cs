@@ -2,7 +2,6 @@
 using CeruleanToolkit.Core.Attributes;
 using CeruleanToolkit.Core.Helpers;
 using CeruleanToolkit.Core.Interfaces.System;
-using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
