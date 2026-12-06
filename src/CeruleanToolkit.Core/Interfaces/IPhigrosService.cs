@@ -16,5 +16,5 @@ public interface IPhigrosService
 
     Task<(string NickName, string Rks, string Intro, string Data, string Challenge, bool ShowIntro)> GetUserInfoAsync(bool showIntro = true);
 
-    Task<int> GetB30Async();
+    Task GetB30Async();
 }

@@ -158,7 +158,7 @@ public sealed partial class PhigrosService
     /// <summary>
     /// 获取 B30 成绩
     /// </summary>
-    public async Task<int> GetB30Async()
+    public async Task GetB30Async()
     {
         PhigrosPrintingHelper.ShowUserInfo(await GetUserInfoAsync());
         var constantMap = _songDatabase.ToConstantMap();
@@ -167,10 +167,9 @@ public sealed partial class PhigrosService
         SaveContext ctx = await save.GetSaveContextAsync(_saveIndexLatest);
         GameRecord record = ctx.ReadGameRecord();
         var (phis, sorted, _) = record.GetSortedListForRks(constantMap, nameMap);
-
-        // 新 API 的 OtherScores 包含 Phi，B30 展示时去掉已在 Phi 3 中显示的部分
         var otherScores = sorted.Where(score => !phis.Contains(score)).ToList();
         PhigrosPrintingHelper.ShowB30((phis, otherScores), this);
-        return 0;
+        var summary = ctx.ReadSummary();
+        Console.WriteLine(summary.ATPlayRecord.FullComboCount);
     }
 }

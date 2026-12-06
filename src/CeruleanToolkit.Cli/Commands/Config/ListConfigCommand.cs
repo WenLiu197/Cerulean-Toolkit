@@ -61,7 +61,8 @@ internal sealed class ListConfigCommand : Command
 
             if (string.IsNullOrEmpty(group))
             {
-                return ConfigPrintingHelper.PrintAllConfig(configService.GetConfig());
+                ConfigPrintingHelper.PrintAllConfig(configService.GetConfig());
+                return 0;
             }
             else
             {

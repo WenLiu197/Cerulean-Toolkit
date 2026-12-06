@@ -19,7 +19,8 @@ internal sealed class GetUserInfoCommand : Command
             {
                 try
                 {
-                    return PhigrosPrintingHelper.ShowUserInfo(await phigrosService.GetUserInfoAsync());
+                    PhigrosPrintingHelper.ShowUserInfo(await phigrosService.GetUserInfoAsync());
+                    return 0;
                 }
                 catch (Exception ex)
                 {

@@ -1,3 +1,3 @@
-namespace System.Runtime.CompilerServices;
+namespace CeruleanToolkit.Generator.Models;
 
 internal static class IsExternalInit { }

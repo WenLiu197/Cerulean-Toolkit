@@ -1,15 +1,12 @@
 using CeruleanToolkit.Core.Services;
 using PhiLibrary197.Scores;
 using Spectre.Console;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace CeruleanToolkit.Core.Helpers.Pringting;
 
 public static class PhigrosPrintingHelper
 {
-    public static int ShowUserInfo((string NickName, string Rks, string Intro, string Data, string Challenge, bool ShowIntro) info)
+    public static void ShowUserInfo((string NickName, string Rks, string Intro, string Data, string Challenge, bool ShowIntro) info)
     {
         if (info.ShowIntro)
         {
@@ -18,7 +15,6 @@ public static class PhigrosPrintingHelper
             AnsiConsole.MarkupLine($"[yellow]Rks: [/]{info.Rks}");
             AnsiConsole.MarkupLine($"[yellow]课题模式: [/]{info.Challenge}");
             AnsiConsole.MarkupLine($"[yellow]Data: [/]{info.Data}");
-            return 0;
         }
         else
         {
@@ -26,11 +22,10 @@ public static class PhigrosPrintingHelper
             AnsiConsole.MarkupLine($"[yellow]Rks: [/]{info.Rks}");
             AnsiConsole.MarkupLine($"[yellow]课题模式: [/]{info.Challenge}");
             AnsiConsole.MarkupLine($"[yellow]Data: [/]{info.Data}");
-            return 0;
         }
     }
 
-    public static int ShowB30((List<CompleteScore> Phis, List<CompleteScore> Others) score, PhigrosService service)
+    public static void ShowB30((List<CompleteScore> Phis, List<CompleteScore> Others) score, PhigrosService service)
     {
         // 输出 B30 中的 P 位
         AnsiConsole.Write(new Rule("[bold yellow]Phi 3[/]"));
@@ -81,8 +76,11 @@ public static class PhigrosPrintingHelper
         AnsiConsole.Write(b27Table);
         AnsiConsole.Write(new Rule("[bold]Over Flow[/]"));
         AnsiConsole.Write(overFlowTable);
+    }
 
-        return 0;
+    public static void ShowTotal(int total)
+    {
+
     }
 
     /// <summary>

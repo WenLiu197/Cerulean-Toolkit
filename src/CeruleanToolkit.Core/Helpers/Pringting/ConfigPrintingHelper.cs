@@ -14,7 +14,7 @@ public static class ConfigPrintingHelper
     /// 输出所有配置项的表格
     /// </summary>
     /// <param name="config">配置对象</param>
-    public static int PrintAllConfig(AppConfig config)
+    public static void PrintAllConfig(AppConfig config)
     {
         var table = BuildTable();
         foreach (var (group, key, value, note) in EnumerateEntries(config))
@@ -22,7 +22,6 @@ public static class ConfigPrintingHelper
             table.AddRow(group, key, value, note);
         }
         AnsiConsole.Write(table);
-        return 0;
     }
 
     /// <summary>
