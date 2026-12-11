@@ -74,9 +74,6 @@ public static class ConfigPrintingHelper
     /// <returns>三元组：(组名, 配置项名, 值的字符串表示)</returns>
     private static IEnumerable<(string Group, string Key, string Value, string Note)> EnumerateEntries(AppConfig config)
     {
-        // General 组
-        yield return ("General", nameof(config.General.LogLevel), config.General.LogLevel, string.Empty);
-
         // Phigros 组
         yield return ("Phigros", nameof(config.Phigros.SessionToken), config.Phigros.SessionToken, "请使用 'phigros bind' 命令设置\n不要泄露给他人");
         yield return ("Phigros", nameof(config.Phigros.IsInternational), config.Phigros.IsInternational.ToString(), string.Empty);

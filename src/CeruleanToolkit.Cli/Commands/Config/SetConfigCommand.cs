@@ -49,10 +49,6 @@ internal sealed class SetConfigCommand : Command
 
         switch (project.Trim().ToLowerInvariant())
         {
-            case "general.loglevel":
-                config.General.LogLevel = value;
-                break;
-
             case "phigros.isinternational":
                 if (!bool.TryParse(value, out bool isInternational))
                 {
@@ -65,7 +61,7 @@ internal sealed class SetConfigCommand : Command
 
             default:
                 AnsiConsole.MarkupLine(
-                    $"[red]未知的配置项：'{Markup.Escape(project)}'（可选：general.logLevel、phigros.isInternational）[/]");
+                    $"[red]未知的配置项：'{Markup.Escape(project)}'（可选：phigros.isInternational）[/]");
                 return 1;
         }
 
