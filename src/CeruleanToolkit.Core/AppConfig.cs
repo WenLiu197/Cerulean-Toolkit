@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -13,29 +13,9 @@ namespace CeruleanToolkit.Core;
 public sealed class AppConfig
 {
     /// <summary>
-    /// 获取或设置通用配置节。
-    /// </summary>
-    public GeneralConfig General { get; set; } = new();
-
-    /// <summary>
     /// 获取或设置 Phigros 相关配置节。
     /// </summary>
     public PhigrosConfig Phigros { get; set; } = new();
-}
-
-/// <summary>
-/// 通用配置节
-/// </summary>
-public sealed class GeneralConfig
-{
-    /// <summary>
-    /// 获取或设置用户显示的日志等级。
-    /// </summary>
-    /// <value>
-    /// 日志等级字符串（如 <c>"warning"</c>、<c>"information"</c>），
-    /// 默认 <c>"warning"</c>，即仅显示 warning 及以上级别的日志。
-    /// </value>
-    public string LogLevel { get; set; } = "warning";
 }
 
 /// <summary>

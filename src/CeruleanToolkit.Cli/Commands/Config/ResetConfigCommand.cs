@@ -16,7 +16,7 @@ namespace CeruleanToolkit.Cli.Commands.Config;
 /// </para>
 /// <list type="bullet">
 /// <item><description><c>--all</c>（<c>-a</c>）：重置全部配置，为默认行为，可不指定。</description></item>
-/// <item><description><c>--group</c>（<c>-g</c>）：重置指定配置组（<c>general</c>、<c>phigros</c>）。</description></item>
+/// <item><description><c>--group</c>（<c>-g</c>）：重置指定配置组（<c>phigros</c>）。</description></item>
 /// <item><description><c>--item</c>（<c>-i</c>）：重置指定配置项（如 <c>phigros.sessionToken</c>）。</description></item>
 /// </list>
 /// </remarks>
@@ -33,7 +33,7 @@ internal sealed class ResetConfigCommand : Command
 
         Option<string> groupOption = new("--group", ["-g"])
         {
-            Description = "重置指定配置组，每次只能跟一个，可选值：general、phigros",
+            Description = "重置指定配置组，每次只能跟一个，可选值：phigros",
         };
 
         Option<string> itemOption = new("--item", ["-i"])
@@ -89,7 +89,6 @@ internal sealed class ResetConfigCommand : Command
     private static int ResetAll(IConfigService configService)
     {
         AppConfig config = configService.GetConfig();
-        config.General = new GeneralConfig();
         config.Phigros = new PhigrosConfig();
 
         configService.Save();
@@ -109,17 +108,13 @@ internal sealed class ResetConfigCommand : Command
 
         switch (group.Trim().ToLowerInvariant())
         {
-            case "general":
-                config.General = new GeneralConfig();
-                break;
-
             case "phigros":
                 config.Phigros = new PhigrosConfig();
                 break;
 
             default:
                 AnsiConsole.MarkupLine(
-                    $"[red]未知的配置组：'{Markup.Escape(group)}'（可选：general、phigros）[/]");
+                    $"[red]未知的配置组：'{Markup.Escape(group)}'（可选：phigros）[/]");
                 return 1;
         }
 
@@ -142,17 +137,13 @@ internal sealed class ResetConfigCommand : Command
 
         switch (item.Trim().ToLowerInvariant())
         {
-            case "general.loglevel":
-                config.General.LogLevel = "warning";
-                break;
-
             case "phigros.isinternational":
                 config.Phigros.IsInternational = false;
                 break;
 
             default:
                 AnsiConsole.MarkupLine(
-                    $"[red]未知的配置项：'{Markup.Escape(item)}'（可选：general.logLevel、phigros.isInternational）[/]");
+                    $"[red]未知的配置项：'{Markup.Escape(item)}'（可选：phigros.isInternational）[/]");
                 return 1;
         }
 
