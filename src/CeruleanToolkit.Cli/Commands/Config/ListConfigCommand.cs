@@ -31,7 +31,7 @@ internal sealed class ListConfigCommand : Command
 
         Option<string> groupOption = new("--group", ["-g"])
         {
-            Description = "按配置组输出，可选值：general、phigros"
+            Description = "按配置组输出，可选值：phigros"
         };
 
         Add(allOption);
