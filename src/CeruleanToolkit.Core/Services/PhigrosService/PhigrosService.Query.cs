@@ -1,4 +1,5 @@
 using CeruleanToolkit.Core.Helpers.Pringting;
+using CeruleanToolkit.Core.Models;
 using PhiLibrary197.CloudSave;
 using PhiLibrary197.Scores;
 
@@ -23,19 +24,6 @@ public sealed partial class PhigrosService
         }
 
     }
-
-    /// <summary>
-    /// 顾名思义，就是返回上下文，搭配 <see cref="PhigrosService.GetSave(AppConfig config)"/> 食用更佳
-    /// </summary>
-    /// <param name="save">自己看~~~</param>
-    /// <returns>返回存档上下文</returns>
-    //private static async Task<SaveContext> GetSaveContextAsync(Save save)
-    //{
-    //    SaveInfo saveInfo = (await save.GetSaveInfoFromCloudAsync()).Results[_saveIndexLatest];
-    //    byte[] rawZip = await save.GetSaveZipAsync(saveInfo.Simplify());
-    //    SaveContext ctx = await SaveContext.FromZipAsync(rawZip, saveInfo, save.Decrypt);
-    //    return ctx;
-    //}
 
     /// <summary>
     /// 解析课题模式成绩
@@ -137,8 +125,7 @@ public sealed partial class PhigrosService
     /// <summary>
     /// 获取基本用户信息
     /// </summary>
-    /// <returns>存储了用户信息的元组</returns>
-    public async Task<(string NickName, string Rks, string Intro, string Data, string Challenge, bool ShowIntro)> GetUserInfoAsync(bool showIntro = true)
+    public async Task<PhigrosPlayerInfo> GetPlayerInfoAsync()
     {
         var config = _configService.GetConfig();
         using var save = GetSave(config);
@@ -152,7 +139,22 @@ public sealed partial class PhigrosService
         string rks = Math.Round(record.GetSortedListForRks(constantMap, nameMap).Rks, 4).ToString();
         string data = progress.Money.ToString();
         string challenge = ParseChallengeModeRank(progress.ChallengeModeRank);
-        return (info.NickName ?? "Guest", rks, userInfo.Intro, data, challenge, showIntro);
+        var summary = context.ReadSummary();
+        var playCounts = new Dictionary<Difficulty, PhigrosPlayCount>
+        {
+            [Difficulty.EZ] = new(summary.EZPlayRecord.ClearedCount, summary.EZPlayRecord.FullComboCount, summary.EZPlayRecord.PhiCount),
+            [Difficulty.HD] = new(summary.HDPlayRecord.ClearedCount, summary.HDPlayRecord.FullComboCount, summary.HDPlayRecord.PhiCount),
+            [Difficulty.IN] = new(summary.INPlayRecord.ClearedCount, summary.INPlayRecord.FullComboCount, summary.INPlayRecord.PhiCount),
+            [Difficulty.AT] = new(summary.ATPlayRecord.ClearedCount, summary.ATPlayRecord.FullComboCount, summary.ATPlayRecord.PhiCount)
+        };
+        return new PhigrosPlayerInfo(
+            NickName: info.NickName ?? "Guest",
+            Rks: rks,
+            Intro: userInfo.Intro,
+            Data: data,
+            Challenge: challenge,
+            PlayCounts: playCounts
+        );
     }
 
     /// <summary>
@@ -160,16 +162,14 @@ public sealed partial class PhigrosService
     /// </summary>
     public async Task GetB30Async()
     {
-        PhigrosPrintingHelper.ShowUserInfo(await GetUserInfoAsync());
+        PhigrosPrintingHelper.ShowUserInfo(await GetPlayerInfoAsync(), _configService.GetConfig());
         var constantMap = _songDatabase.ToConstantMap();
         var nameMap = _songDatabase.ToNameMap();
         using var save = GetSave(_configService.GetConfig());
-        SaveContext ctx = await save.GetSaveContextAsync(_saveIndexLatest);
-        GameRecord record = ctx.ReadGameRecord();
+        SaveContext context = await save.GetSaveContextAsync(_saveIndexLatest);
+        GameRecord record = context.ReadGameRecord();
         var (phis, sorted, _) = record.GetSortedListForRks(constantMap, nameMap);
         var otherScores = sorted.Where(score => !phis.Contains(score)).ToList();
         PhigrosPrintingHelper.ShowB30((phis, otherScores), this);
-        var summary = ctx.ReadSummary();
-        Console.WriteLine(summary.ATPlayRecord.FullComboCount);
     }
 }

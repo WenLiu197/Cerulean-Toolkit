@@ -1,3 +1,4 @@
+using CeruleanToolkit.Core.Models;
 using PhiLibrary197.Scores;
 
 namespace CeruleanToolkit.Core.Interfaces;
@@ -14,7 +15,7 @@ public interface IPhigrosService
 
     string ParseDifficulty(Difficulty difficulty);
 
-    Task<(string NickName, string Rks, string Intro, string Data, string Challenge, bool ShowIntro)> GetUserInfoAsync(bool showIntro = true);
+    Task<PhigrosPlayerInfo> GetPlayerInfoAsync();
 
     Task GetB30Async();
 }

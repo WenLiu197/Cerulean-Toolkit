@@ -60,7 +60,7 @@ public sealed partial class PhigrosService
 
             AnsiConsole.MarkupLine("[green]sessionToken 绑定成功~~~\n[/]");
             AnsiConsole.MarkupLine("[yellow]请检查您的个人信息:\n[/]");
-            PhigrosPrintingHelper.ShowUserInfo(await GetUserInfoAsync());
+            PhigrosPrintingHelper.ShowUserInfo(await GetPlayerInfoAsync(), _configService.GetConfig());
             return 0;
         }
         catch (HttpRequestException ex)
@@ -114,7 +114,7 @@ public sealed partial class PhigrosService
 
                 AnsiConsole.MarkupLine("\n[green]登录成功![/]\n");
                 AnsiConsole.MarkupLine("[yellow]请检查您的个人信息:[/]\n");
-                PhigrosPrintingHelper.ShowUserInfo(await GetUserInfoAsync());
+                PhigrosPrintingHelper.ShowUserInfo(await GetPlayerInfoAsync(), _configService.GetConfig());
                 return 0;
             }
             catch (Exception ex)
@@ -138,7 +138,7 @@ public sealed partial class PhigrosService
     {
         try
         {
-            PhigrosPrintingHelper.ShowUserInfo(await GetUserInfoAsync());
+            PhigrosPrintingHelper.ShowUserInfo(await GetPlayerInfoAsync(), _configService.GetConfig());
         }
         catch (Exception ex)
         {

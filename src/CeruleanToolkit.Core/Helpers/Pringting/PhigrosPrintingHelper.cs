@@ -1,3 +1,4 @@
+using CeruleanToolkit.Core.Models;
 using CeruleanToolkit.Core.Services;
 using PhiLibrary197.Scores;
 using Spectre.Console;
@@ -6,30 +7,28 @@ namespace CeruleanToolkit.Core.Helpers.Pringting;
 
 public static class PhigrosPrintingHelper
 {
-    public static void ShowUserInfo((string NickName, string Rks, string Intro, string Data, string Challenge, bool ShowIntro) info)
+    public static void ShowUserInfo(PhigrosPlayerInfo info, AppConfig config)
     {
-        if (info.ShowIntro)
-        {
-            AnsiConsole.MarkupLine($"[yellow]昵称: [/]{info.NickName ?? "(guest)"}");
+        AnsiConsole.MarkupLine($"[yellow]昵称: [/]{info.NickName ?? "(guest)"}");
+        if (config.Phigros.ShowUserIntro)
             AnsiConsole.MarkupLine($"[yellow]简介: [/]{info.Intro}");
-            AnsiConsole.MarkupLine($"[yellow]Rks: [/]{info.Rks}");
-            AnsiConsole.MarkupLine($"[yellow]课题模式: [/]{info.Challenge}");
-            AnsiConsole.MarkupLine($"[yellow]Data: [/]{info.Data}");
-        }
-        else
-        {
-            AnsiConsole.MarkupLine($"[yellow]昵称: [/]{info.NickName ?? "(guest)"}");
-            AnsiConsole.MarkupLine($"[yellow]Rks: [/]{info.Rks}");
-            AnsiConsole.MarkupLine($"[yellow]课题模式: [/]{info.Challenge}");
-            AnsiConsole.MarkupLine($"[yellow]Data: [/]{info.Data}");
-        }
+        AnsiConsole.MarkupLine($"[yellow]Rks: [/]{info.Rks}");
+        AnsiConsole.MarkupLine($"[yellow]课题模式: [/]{info.Challenge}");
+        AnsiConsole.MarkupLine($"[yellow]Data: [/]{info.Data}");
+        AnsiConsole.MarkupLine($"[yellow]统计: [/]");
+        Table playCountTable = BuildPlayCountTable();
+        playCountTable.AddRow("EZ", info.PlayCounts[Difficulty.EZ].ClearedCount.ToString(), info.PlayCounts[Difficulty.EZ].FullComboCount.ToString(), info.PlayCounts[Difficulty.EZ].PhiCount.ToString());
+        playCountTable.AddRow("HD", info.PlayCounts[Difficulty.HD].ClearedCount.ToString(), info.PlayCounts[Difficulty.HD].FullComboCount.ToString(), info.PlayCounts[Difficulty.HD].PhiCount.ToString());
+        playCountTable.AddRow("IN", info.PlayCounts[Difficulty.IN].ClearedCount.ToString(), info.PlayCounts[Difficulty.IN].FullComboCount.ToString(), info.PlayCounts[Difficulty.IN].PhiCount.ToString());
+        playCountTable.AddRow("AT", info.PlayCounts[Difficulty.AT].ClearedCount.ToString(), info.PlayCounts[Difficulty.AT].FullComboCount.ToString(), info.PlayCounts[Difficulty.AT].PhiCount.ToString());
+        AnsiConsole.Write(playCountTable);
     }
 
     public static void ShowB30((List<CompleteScore> Phis, List<CompleteScore> Others) score, PhigrosService service)
     {
         // 输出 B30 中的 P 位
         AnsiConsole.Write(new Rule("[bold yellow]Phi 3[/]"));
-        var p3Table = BuildScoreTable(TableType.Phi);
+        Table p3Table = BuildScoreTable(TableType.Phi);
         byte i = 0;
         foreach (var p in score.Phis.Take(3))
         {
@@ -48,8 +47,8 @@ public static class PhigrosPrintingHelper
 
         // 输出 B30 中的 B27 和 Over Flow
         AnsiConsole.Write(new Rule("[bold DeepSkyBlue1]Best 27[/]"));
-        var b27Table = BuildScoreTable(TableType.B27);
-        var overFlowTable = BuildScoreTable(TableType.Others);
+        Table b27Table = BuildScoreTable(TableType.B27);
+        Table overFlowTable = BuildScoreTable(TableType.Others);
         byte j = 0;
         foreach (var s in score.Others.Take(33))
         {
@@ -78,9 +77,15 @@ public static class PhigrosPrintingHelper
         AnsiConsole.Write(overFlowTable);
     }
 
-    public static void ShowTotal(int total)
+    private static Table BuildPlayCountTable()
     {
-
+        var table = new Table().RoundedBorder();
+        table.BorderColor(Color.White);
+        table.AddColumn("难度", col => col.Centered());
+        table.AddColumn("Cleared", col => col.Centered());
+        table.AddColumn("Full Combo", col => col.Centered());
+        table.AddColumn("Phi", col => col.Centered());
+        return table;
     }
 
     /// <summary>
@@ -119,7 +124,7 @@ public static class PhigrosPrintingHelper
         return table;
     }
 
-    enum TableType
+    private enum TableType
     {
         Phi = 0,
         B27 = 1,

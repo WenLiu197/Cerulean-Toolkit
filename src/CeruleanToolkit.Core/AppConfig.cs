@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace CeruleanToolkit.Core;
 
 /// <summary>
@@ -34,4 +30,6 @@ public sealed class PhigrosConfig
     /// </summary>
     /// <value><see langword="true"/> 表示国际服，<see langword="false"/> 表示国服。</value>
     public bool IsInternational { get; set; }
+
+    public bool ShowUserIntro { get; set; } = true;
 }

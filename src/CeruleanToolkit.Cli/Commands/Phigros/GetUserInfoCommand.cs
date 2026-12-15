@@ -9,7 +9,7 @@ namespace CeruleanToolkit.Cli.Commands.Phigros;
 [SubCommand(typeof(PhigrosCommand), Order = 2)]
 internal sealed class GetUserInfoCommand : Command
 {
-    public GetUserInfoCommand(IPhigrosService phigrosService)
+    public GetUserInfoCommand(IPhigrosService phigrosService, IConfigService configService)
         : base("get-user-info", "获取用户基本信息")
     {
         Aliases.Add("usr-info");
@@ -19,7 +19,7 @@ internal sealed class GetUserInfoCommand : Command
             {
                 try
                 {
-                    PhigrosPrintingHelper.ShowUserInfo(await phigrosService.GetUserInfoAsync());
+                    PhigrosPrintingHelper.ShowUserInfo(await phigrosService.GetPlayerInfoAsync(), configService.GetConfig());
                     return 0;
                 }
                 catch (Exception ex)
