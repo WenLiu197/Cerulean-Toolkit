@@ -18,7 +18,8 @@ internal sealed class GetB30Command : Command
             {
                 try
                 {
-                    return await phigrosService.GetB30Async();
+                    await phigrosService.GetB30Async();
+                    return 0;
                 }
                 catch (Exception ex)
                 {
