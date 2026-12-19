@@ -10,7 +10,7 @@ namespace CeruleanToolkit.Core.Services;
 /// <i>好难……</i>
 /// </para>
 /// <para>
-/// <b>声明: </b>本项目使用的 PhiLibrary197 NuGet 为 <i>WenLiu97(本仓库所有者)</i> 自己魔改的 Native AOT 友好版，该 NuGet 版权归 github@yt6983138 所有，详情见 README.md
+/// <b>提示: </b>本项目使用的 PhiLibrary197 NuGet 包为 <i>WenLiu97(本仓库所有者)</i> 自己魔改的版本，此包版权归 github@yt6983138 所有，详情见 README.md
 /// </para>
 /// </summary>
 [Service(typeof(IPhigrosService), Lifetime = ServiceLifetime.Transient)]

@@ -1,6 +1,7 @@
 using CeruleanToolkit.Core.Helpers.Pringting;
 using CeruleanToolkit.Core.Models;
 using PhiLibrary197.CloudSave;
+using PhiLibrary197.CloudSave.HttpModels;
 using PhiLibrary197.Scores;
 
 namespace CeruleanToolkit.Core.Services;
@@ -129,16 +130,45 @@ public sealed partial class PhigrosService
     {
         var config = _configService.GetConfig();
         using var save = GetSave(config);
-        var info = await save.GetPlayerInfoAsync();
+        var playerInfo = await save.GetPlayerInfoAsync();
         var context = await save.GetSaveContextAsync(_saveIndexLatest);
         var record = context.ReadGameRecord();
+        var constantMap = _songDatabase.ToConstantMap();
+        var nameMap = _songDatabase.ToNameMap();
+        var (_, _, rks) = record.GetSortedListForRks(constantMap, nameMap);
+        return BuildPlayerInfo(playerInfo, context, rks);
+    }
+
+    /// <summary>
+    /// 获取 B30 成绩
+    /// </summary>
+    public async Task GetB30Async()
+    {
+        Best30 best30;
+        var config = _configService.GetConfig();
+        using var save = GetSave(config);
+        var playerInfo = await save.GetPlayerInfoAsync();
+        var context = await save.GetSaveContextAsync(_saveIndexLatest);
+        var record = context.ReadGameRecord();
+        var constantMap = _songDatabase.ToConstantMap();
+        var nameMap = _songDatabase.ToNameMap();
+        var (phis, sorted, rks) = record.GetSortedListForRks(constantMap, nameMap);
+
+        PhigrosPrintingHelper.ShowUserInfo(BuildPlayerInfo(playerInfo, context, rks), config);
+
+        best30 = new Best30(
+            Phis: phis,
+            Others: sorted.Where(score => !phis.Contains(score)).ToList());
+        PhigrosPrintingHelper.ShowB30(best30, this);
+    }
+
+    private PhigrosPlayerInfo BuildPlayerInfo(
+        PlayerInfo playerInfo,
+        SaveContext context,
+        double rks)
+    {
         var progress = context.ReadGameProgress();
-        var userInfo = context.ReadGameUserInfo();
-        Dictionary<ChartConstantKey, float> constantMap = _songDatabase.ToConstantMap();
-        Dictionary<string, string> nameMap = _songDatabase.ToNameMap();
-        string rks = Math.Round(record.GetSortedListForRks(constantMap, nameMap).Rks, 4).ToString();
-        string data = progress.Money.ToString();
-        string challenge = ParseChallengeModeRank(progress.ChallengeModeRank);
+        var gameUserInfo = context.ReadGameUserInfo();
         var summary = context.ReadSummary();
         var playCounts = new Dictionary<Difficulty, PhigrosPlayCount>
         {
@@ -148,28 +178,11 @@ public sealed partial class PhigrosService
             [Difficulty.AT] = new(summary.ATPlayRecord.ClearedCount, summary.ATPlayRecord.FullComboCount, summary.ATPlayRecord.PhiCount)
         };
         return new PhigrosPlayerInfo(
-            NickName: info.NickName ?? "Guest",
-            Rks: rks,
-            Intro: userInfo.Intro,
-            Data: data,
-            Challenge: challenge,
-            PlayCounts: playCounts
-        );
-    }
-
-    /// <summary>
-    /// 获取 B30 成绩
-    /// </summary>
-    public async Task GetB30Async()
-    {
-        PhigrosPrintingHelper.ShowUserInfo(await GetPlayerInfoAsync(), _configService.GetConfig());
-        var constantMap = _songDatabase.ToConstantMap();
-        var nameMap = _songDatabase.ToNameMap();
-        using var save = GetSave(_configService.GetConfig());
-        SaveContext context = await save.GetSaveContextAsync(_saveIndexLatest);
-        GameRecord record = context.ReadGameRecord();
-        var (phis, sorted, _) = record.GetSortedListForRks(constantMap, nameMap);
-        var otherScores = sorted.Where(score => !phis.Contains(score)).ToList();
-        PhigrosPrintingHelper.ShowB30((phis, otherScores), this);
+            NickName: playerInfo.NickName ?? "Guest",
+            Rks: Math.Round(rks, 4).ToString(),
+            Intro: gameUserInfo.Intro,
+            Data: progress.Money.ToString(),
+            Challenge: ParseChallengeModeRank(progress.ChallengeModeRank),
+            PlayCounts: playCounts);
     }
 }
