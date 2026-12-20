@@ -1,5 +1,4 @@
 using CeruleanToolkit.Core.Models;
-using PhiLibrary197.Scores;
 
 namespace CeruleanToolkit.Core.Interfaces;
 
@@ -10,10 +9,6 @@ public interface IPhigrosService
     Task<int> BindWithTaptapAsync();
 
     int Unbind(AppConfig config);
-
-    string ParseStatus(ScoreStatus status);
-
-    string ParseDifficulty(Difficulty difficulty);
 
     Task<PhigrosPlayerInfo> GetPlayerInfoAsync();
 

@@ -27,103 +27,6 @@ public sealed partial class PhigrosService
     }
 
     /// <summary>
-    /// 解析课题模式成绩
-    /// </summary>
-    private string ParseChallengeModeRank(Challenge challenge)
-    {
-        if (challenge.HasEverDone)
-        {
-            string rank = challenge.Rank.ToString() switch
-            {
-                "Green" => "[#00FA9A]绿",
-                "Blue" => "[#00BFFF]蓝",
-                "Red" => "[red]红",
-                "Gold" => "[yellow]金",
-                "Rainbow" => "[#FF69B4]彩",
-                _ => "NAN"
-            };
-
-            string level = challenge.Level.ToString();
-
-            return $"{rank} {level}[/]";
-        }
-        return "Null";
-    }
-
-    public string ParseStatus(ScoreStatus status)
-    {
-        string parsedStatus = string.Empty;
-        switch (status)
-        {
-            case ScoreStatus.Fc:
-                parsedStatus = "[bold DeepSkyBlue1]V[/]";
-                break;
-            case ScoreStatus.Phi:
-                parsedStatus = "[bold yellow]φ[/]";
-                break;
-            case ScoreStatus.Vu:
-                parsedStatus = "[bold]V[/]";
-                break;
-            case ScoreStatus.S:
-                parsedStatus = "[bold]S[/]";
-                break;
-            case ScoreStatus.A:
-                parsedStatus = "[bold]A[/]";
-                break;
-            case ScoreStatus.B:
-                parsedStatus = "[bold]B[/]";
-                break;
-            case ScoreStatus.C:
-                parsedStatus = "[bold]C[/]";
-                break;
-            case ScoreStatus.False:
-                parsedStatus = "[bold]F[/]";
-                break;
-            case ScoreStatus.Bugged:
-                parsedStatus = "[red]BUG[/]";
-                break;
-            case ScoreStatus.NotFc:
-                parsedStatus = "[dim]-[/]";
-                break;
-            default:
-                parsedStatus = "?";
-                break;
-        }
-
-        return parsedStatus;
-    }
-
-    public string ParseDifficulty(Difficulty difficulty)
-    {
-        string parsedDifficulty = string.Empty;
-        switch (difficulty)
-        {
-            case Difficulty.EZ:
-                parsedDifficulty = "[#00FA9A]EZ[/]";
-                break;
-            case Difficulty.HD:
-                parsedDifficulty = "[#00BFFF]HD[/]";
-                break;
-            case Difficulty.IN:
-                parsedDifficulty = "[red]IN[/]";
-                break;
-            case Difficulty.AT:
-                parsedDifficulty = "[white]AT[/]";
-                break;
-            case Difficulty.Legacy:
-                parsedDifficulty = "[#FF69B4]Legacy[/]";
-                break;
-            case Difficulty.SP:
-                parsedDifficulty = "[#FF69B4]SP[/]";
-                break;
-            default:
-                parsedDifficulty = "[white]?[/]";
-                break;
-        }
-        return parsedDifficulty;
-    }
-
-    /// <summary>
     /// 获取基本用户信息
     /// </summary>
     public async Task<PhigrosPlayerInfo> GetPlayerInfoAsync()
@@ -162,12 +65,9 @@ public sealed partial class PhigrosService
         PhigrosPrintingHelper.ShowB30(best30, this);
     }
 
-    private PhigrosPlayerInfo BuildPlayerInfo(
-        PlayerInfo playerInfo,
-        SaveContext context,
-        double rks)
+    private PhigrosPlayerInfo BuildPlayerInfo(PlayerInfo playerInfo, SaveContext context, double rks)
     {
-        var progress = context.ReadGameProgress();
+        GameProgress progress = context.ReadGameProgress();
         var gameUserInfo = context.ReadGameUserInfo();
         var summary = context.ReadSummary();
         var playCounts = new Dictionary<Difficulty, PhigrosPlayCount>
@@ -182,7 +82,7 @@ public sealed partial class PhigrosService
             Rks: Math.Round(rks, 4).ToString(),
             Intro: gameUserInfo.Intro,
             Data: progress.Money.ToString(),
-            Challenge: ParseChallengeModeRank(progress.ChallengeModeRank),
+            Challenge: progress.ChallengeModeRank,
             PlayCounts: playCounts);
     }
 }
