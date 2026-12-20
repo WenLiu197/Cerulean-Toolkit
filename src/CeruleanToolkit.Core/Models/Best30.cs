@@ -3,5 +3,5 @@
 namespace CeruleanToolkit.Core.Models;
 
 public sealed record Best30(
-    List<CompleteScore> Phis,
-    List<CompleteScore> Others);
+    IReadOnlyList<CompleteScore> Phis,
+    IReadOnlyList<CompleteScore> Others);
