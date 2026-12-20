@@ -1,9 +1,9 @@
-﻿using PhiLibrary197.CloudSave;
+using PhiLibrary197.CloudSave;
 using PhiLibrary197.Scores;
 
 namespace CeruleanToolkit.Core.Helpers;
 
-internal class PhigrosParseHelper
+internal static class PhigrosParseHelper
 {
     /// <summary>
     /// 解析课题模式成绩
@@ -12,14 +12,14 @@ internal class PhigrosParseHelper
     {
         if (challenge.HasEverDone)
         {
-            string rank = challenge.Rank.ToString() switch
+            string rank = challenge.Rank switch
             {
-                "Green" => "[#00FA9A]绿",
-                "Blue" => "[#00BFFF]蓝",
-                "Red" => "[red]红",
-                "Gold" => "[yellow]金",
-                "Rainbow" => "[#FF69B4]彩",
-                _ => "NAN"
+                ChallengeRank.Green => "[#00FA9A]绿",
+                ChallengeRank.Blue => "[#00BFFF]蓝",
+                ChallengeRank.Red => "[red]红",
+                ChallengeRank.Gold => "[yellow]金",
+                ChallengeRank.Rainbow => "[#FF69B4]彩",
+                _ => "[white]NAN"
             };
 
             string level = challenge.Level.ToString();

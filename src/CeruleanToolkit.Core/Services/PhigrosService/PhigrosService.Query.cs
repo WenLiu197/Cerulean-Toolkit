@@ -15,15 +15,21 @@ public sealed partial class PhigrosService
     /// <returns>云存档</returns>
     private static Save GetSave(AppConfig config)
     {
+        if (string.IsNullOrWhiteSpace(config.Phigros.SessionToken))
+        {
+            throw new InvalidOperationException("还没有绑定账户，请先使用 'phigros bind' 绑定账号。");
+        }
+
         try
         {
             return new Save(config.Phigros.SessionToken, config.Phigros.IsInternational);
         }
-        catch (Exception ex)
+        catch (ArgumentException ex)
         {
-            throw new Exception("还没有绑定账户 (配置项 'Phigros.SessionToken' 为空或无效)", ex);
+            throw new InvalidOperationException(
+                "配置中的 sessionToken 无效，请重新使用 'phigros bind' 绑定账号。",
+                ex);
         }
-
     }
 
     /// <summary>
