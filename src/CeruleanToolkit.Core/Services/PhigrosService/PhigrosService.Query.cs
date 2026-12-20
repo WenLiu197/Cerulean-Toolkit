@@ -68,7 +68,7 @@ public sealed partial class PhigrosService
         best30 = new Best30(
             Phis: phis,
             Others: sorted.Where(score => !phis.Contains(score)).ToList());
-        PhigrosPrintingHelper.ShowB30(best30, this);
+        PhigrosPrintingHelper.ShowB30(best30);
     }
 
     private PhigrosPlayerInfo BuildPlayerInfo(PlayerInfo playerInfo, SaveContext context, double rks)

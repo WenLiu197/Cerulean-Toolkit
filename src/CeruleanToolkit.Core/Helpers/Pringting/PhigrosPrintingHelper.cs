@@ -1,5 +1,4 @@
 using CeruleanToolkit.Core.Models;
-using CeruleanToolkit.Core.Services;
 using PhiLibrary197.Scores;
 using Spectre.Console;
 
@@ -25,7 +24,7 @@ public static class PhigrosPrintingHelper
         AnsiConsole.Write(playCountTable);
     }
 
-    public static void ShowB30(Best30 score, PhigrosService service)
+    public static void ShowB30(Best30 score)
     {
         // 输出 B30 中的 P 位
         AnsiConsole.Write(new Rule("[bold yellow]Phi 3[/]"));
