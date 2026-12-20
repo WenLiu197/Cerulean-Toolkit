@@ -1,14 +1,18 @@
-﻿using PhiLibrary197.Scores;
+﻿using PhiLibrary197.CloudSave;
+using PhiLibrary197.Scores;
 
 namespace CeruleanToolkit.Core.Models;
 
 public sealed record PhigrosPlayerInfo(
     string NickName,
-    string Rks,
+    double Rks,
     string Intro,
-    string Data,
-    string Challenge,
-    IReadOnlyDictionary<Difficulty, PhigrosPlayCount> PlayCounts);
+    Money Data,
+    Challenge Challenge,
+    IReadOnlyDictionary<Difficulty, PhigrosPlayCount> PlayCounts)
+{
+    public void d() { }
+}
 
 public sealed record PhigrosPlayCount(
     short ClearedCount,

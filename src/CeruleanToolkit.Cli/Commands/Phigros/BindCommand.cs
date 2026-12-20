@@ -37,31 +37,39 @@ internal sealed class BindCommand : Command
         {
             return await PhigrosTipHelper.RunAsync(async () =>
             {
-                string? argumentToken = parseResult.GetValue(sessionTokenArgument);
-                string? optionToken = parseResult.GetValue(sessionTokenOption);
-                bool useTaptap = parseResult.GetValue(taptapOption);
-
-                if (!string.IsNullOrWhiteSpace(argumentToken) &&
-                    !string.IsNullOrWhiteSpace(optionToken))
+                try
                 {
-                    AnsiConsole.MarkupLine("[red]sessionToken 只能指定一次[/]");
+                    string? argumentToken = parseResult.GetValue(sessionTokenArgument);
+                    string? optionToken = parseResult.GetValue(sessionTokenOption);
+                    bool useTaptap = parseResult.GetValue(taptapOption);
+
+                    if (!string.IsNullOrWhiteSpace(argumentToken) &&
+                        !string.IsNullOrWhiteSpace(optionToken))
+                    {
+                        AnsiConsole.MarkupLine("[red]sessionToken 只能指定一次[/]");
+                        return 1;
+                    }
+
+                    string? token = string.IsNullOrWhiteSpace(argumentToken)
+                        ? optionToken
+                        : argumentToken;
+
+                    if (useTaptap && !string.IsNullOrWhiteSpace(token))
+                    {
+                        AnsiConsole.MarkupLine("[red]--taptap 和 sessionToken 只能指定其一哦~~~[/]");
+                        return 1;
+                    }
+
+                    if (useTaptap)
+                        return await phigrosService.BindWithTaptapAsync();
+
+                    return await phigrosService.BindWithSessionTokenAsync(token);
+                }
+                catch (Exception ex)
+                {
+                    AnsiConsole.MarkupLine($"[red]绑定失败：{Markup.Escape(ex.Message)}[/]");
                     return 1;
                 }
-
-                string? token = string.IsNullOrWhiteSpace(argumentToken)
-                    ? optionToken
-                    : argumentToken;
-
-                if (useTaptap && !string.IsNullOrWhiteSpace(token))
-                {
-                    AnsiConsole.MarkupLine("[red]--taptap 和 sessionToken 只能指定其一哦~~~[/]");
-                    return 1;
-                }
-
-                if (useTaptap)
-                    return await phigrosService.BindWithTaptapAsync();
-
-                return await phigrosService.BindWithSessionTokenAsync(token);
             });
         });
     }

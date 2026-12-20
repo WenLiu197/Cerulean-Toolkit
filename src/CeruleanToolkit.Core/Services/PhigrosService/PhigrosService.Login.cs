@@ -1,4 +1,5 @@
 using CeruleanToolkit.Core.Helpers.Pringting;
+using CeruleanToolkit.Core.Models;
 using PhiLibrary197.Authentication;
 using PhiLibrary197.CloudSave;
 using Spectre.Console;
@@ -46,36 +47,57 @@ public sealed partial class PhigrosService
 
         AnsiConsole.MarkupLine("[blue]正在验证 sessionToken 有效性...[/]");
 
+        PhigrosPlayerInfo? pendingPlayerInfo = null;
+        config.Phigros.SessionToken = token;
+
         try
         {
-            using Save testSave = new(token, config.Phigros.IsInternational);
-
-            // 发起 HTTP 请求
-            // 如果 token 无效，抛出 HttpRequestException
-            await testSave.GetSaveContextAsync(_saveIndexLatest);
-
-            // 验证通过后保存到配置
-            config.Phigros.SessionToken = token;
-            _configService.Save();
-
-            AnsiConsole.MarkupLine("[green]sessionToken 绑定成功~~~\n[/]");
-            AnsiConsole.MarkupLine("[yellow]请检查您的个人信息:\n[/]");
-            PhigrosPrintingHelper.ShowUserInfo(await GetPlayerInfoAsync(), _configService.GetConfig());
-            return 0;
+            pendingPlayerInfo = await GetPlayerInfoAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            config.Phigros.SessionToken = string.Empty;
+            AnsiConsole.MarkupLine($"[red]sessionToken 验证失败：{Markup.Escape(ex.Message)}[/]");
+            return 1;
         }
         catch (HttpRequestException ex)
         {
+            config.Phigros.SessionToken = string.Empty;
             // Token 无效 / 无权限 / 网络错误
-            AnsiConsole.MarkupLine($"[red]sessionToken 验证失败：{ex.Message}[/]");
+            AnsiConsole.MarkupLine($"[red]sessionToken 验证失败：{Markup.Escape(ex.Message)}[/]");
             AnsiConsole.MarkupLine("[red]请检查 sessionToken 是否正确，或稍后重试（可能是网络问题）[/]");
             return 1;
         }
         catch (Exception ex)
         {
+            config.Phigros.SessionToken = string.Empty;
             // 其他异常（解密失败、格式错误等）
-            AnsiConsole.MarkupLine($"[red]验证过程中发生错误：{ex.Message}[/]");
+            AnsiConsole.MarkupLine($"[red]验证过程中发生错误：{Markup.Escape(ex.Message)}[/]");
             return 1;
         }
+
+        try
+        {
+            _configService.Save();
+        }
+        catch (Exception ex)
+        {
+            config.Phigros.SessionToken = string.Empty;
+            AnsiConsole.MarkupLine($"[red]保存绑定信息失败：{Markup.Escape(ex.Message)}[/]");
+            return 1;
+        }
+
+        AnsiConsole.MarkupLine("[green]sessionToken 绑定成功~~~\n[/]");
+        AnsiConsole.MarkupLine("[yellow]请检查您的个人信息:\n[/]");
+        try
+        {
+            PhigrosPrintingHelper.ShowUserInfo(pendingPlayerInfo!, _configService.GetConfig());
+        }
+        catch (Exception ex)
+        {
+            AnsiConsole.MarkupLine($"[yellow]账号已绑定，但读取个人信息失败：{Markup.Escape(ex.Message)}[/]");
+        }
+        return 0;
     }
 
     /// <summary>
@@ -85,11 +107,19 @@ public sealed partial class PhigrosService
     {
         var config = _configService.GetConfig();
 
-        if (string.IsNullOrWhiteSpace(config.Phigros.SessionToken))
+        if (!string.IsNullOrWhiteSpace(config.Phigros.SessionToken))
         {
-            // Save 的 isInternational 与登录 API 的 useChinaEndpoint 方向相反
-            bool useChinaEndpoint = !config.Phigros.IsInternational;
+            AnsiConsole.MarkupLine("[red]您已经绑定以下账号，请使用 'phigros unbind' 解绑后再试\n[/]");
+            await ShowBoundAccountInfoAsync();
+            return 1;
+        }
 
+        // Save 的 isInternational 与登录 API 的 useChinaEndpoint 方向相反
+        bool useChinaEndpoint = !config.Phigros.IsInternational;
+        string sessionToken;
+
+        try
+        {
             using TapTapCallbackServer server = TapTapHelper.StartCallbackLogin(
                 port: 0,
                 useChinaEndpoint: useChinaEndpoint);
@@ -97,42 +127,49 @@ public sealed partial class PhigrosService
             AnsiConsole.MarkupLine($"请访问以登录: [blue]{server.BeginUrl}[/]");
             AnsiConsole.MarkupLine("[yellow]当提示 “正在打开 Phigros” 时即可返回~[/]");
 
-            try
-            {
-                TapTapTokenData token = await server.WaitForTokenAsync();
-                TapTapProfileData profile = await TapTapHelper.GetProfile(
-                    token.Data,
-                    useChinaEndpoint: useChinaEndpoint);
+            TapTapTokenData token = await server.WaitForTokenAsync();
+            TapTapProfileData profile = await TapTapHelper.GetProfile(
+                token.Data,
+                useChinaEndpoint: useChinaEndpoint);
 
-                // 用 TapTap 数据登录 LeanCloud 并保存 sessionToken
-                string sessionToken = await LCHelper.LoginAndGetToken(
-                    new LCCombinedAuthData(profile.Data, token.Data),
-                    useChinaEndpoint: useChinaEndpoint);
-
-                config.Phigros.SessionToken = sessionToken;
-                _configService.Save();
-
-                AnsiConsole.MarkupLine("\n[green]登录成功![/]\n");
-                AnsiConsole.MarkupLine("[yellow]请检查您的个人信息:[/]\n");
-                PhigrosPrintingHelper.ShowUserInfo(await GetPlayerInfoAsync(), _configService.GetConfig());
-                return 0;
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"发生错误：{ex.Message}");
-                return 1;
-            }
+            // 用 TapTap 数据登录 LeanCloud
+            sessionToken = await LCHelper.LoginAndGetToken(
+                new LCCombinedAuthData(profile.Data, token.Data),
+                useChinaEndpoint: useChinaEndpoint);
         }
-        else
+        catch (Exception ex)
         {
-            AnsiConsole.MarkupLine("[red]您已经绑定以下账号，请使用 'phigros unbind' 解绑后再试\n[/]");
-            await ShowBoundAccountInfoAsync();
+            AnsiConsole.MarkupLine($"[red]TapTap 登录失败：{Markup.Escape(ex.Message)}[/]");
             return 1;
         }
+
+        try
+        {
+            config.Phigros.SessionToken = sessionToken;
+            _configService.Save();
+        }
+        catch (Exception ex)
+        {
+            config.Phigros.SessionToken = string.Empty;
+            AnsiConsole.MarkupLine($"[red]保存绑定信息失败：{Markup.Escape(ex.Message)}[/]");
+            return 1;
+        }
+
+        AnsiConsole.MarkupLine("\n[green]登录成功![/]\n");
+        AnsiConsole.MarkupLine("[yellow]请检查您的个人信息:[/]\n");
+        try
+        {
+            PhigrosPrintingHelper.ShowUserInfo(await GetPlayerInfoAsync(), _configService.GetConfig());
+        }
+        catch (Exception ex)
+        {
+            AnsiConsole.MarkupLine($"[yellow]账号已绑定，但读取个人信息失败：{Markup.Escape(ex.Message)}[/]");
+        }
+        return 0;
     }
 
     /// <summary>
-    /// 展示当前已绑定账号的信息；读取失败时只提示，不向上抛异常。
+    /// 展示当前已绑定账号的信息
     /// </summary>
     private async Task ShowBoundAccountInfoAsync()
     {

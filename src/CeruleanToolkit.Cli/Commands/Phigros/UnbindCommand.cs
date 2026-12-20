@@ -1,5 +1,6 @@
 using CeruleanToolkit.Core.Attributes;
 using CeruleanToolkit.Core.Interfaces;
+using Spectre.Console;
 using System.CommandLine;
 
 namespace CeruleanToolkit.Cli.Commands.Phigros;
@@ -12,6 +13,16 @@ internal sealed class UnbindCommand : Command
     {
         SetAction(parseResult =>
             PhigrosTipHelper.Run(() =>
-                phigrosService.Unbind(configService.GetConfig())));
+            {
+                try
+                {
+                    return phigrosService.Unbind(configService.GetConfig());
+                }
+                catch (Exception ex)
+                {
+                    AnsiConsole.MarkupLine($"[red]解绑失败：{Markup.Escape(ex.Message)}[/]");
+                    return 1;
+                }
+            }));
     }
 }
