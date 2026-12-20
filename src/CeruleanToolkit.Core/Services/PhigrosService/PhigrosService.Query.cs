@@ -1,8 +1,6 @@
 using CeruleanToolkit.Core.Helpers.Pringting;
 using CeruleanToolkit.Core.Models;
 using PhiLibrary197.CloudSave;
-using PhiLibrary197.CloudSave.HttpModels;
-using PhiLibrary197.Scores;
 
 namespace CeruleanToolkit.Core.Services;
 
@@ -69,26 +67,5 @@ public sealed partial class PhigrosService
             Phis: phis,
             Others: sorted.Where(score => !phis.Contains(score)).ToList());
         PhigrosPrintingHelper.ShowB30(best30);
-    }
-
-    private PhigrosPlayerInfo BuildPlayerInfo(PlayerInfo playerInfo, SaveContext context, double rks)
-    {
-        GameProgress progress = context.ReadGameProgress();
-        var gameUserInfo = context.ReadGameUserInfo();
-        var summary = context.ReadSummary();
-        var playCounts = new Dictionary<Difficulty, PhigrosPlayCount>
-        {
-            [Difficulty.EZ] = new(summary.EZPlayRecord.ClearedCount, summary.EZPlayRecord.FullComboCount, summary.EZPlayRecord.PhiCount),
-            [Difficulty.HD] = new(summary.HDPlayRecord.ClearedCount, summary.HDPlayRecord.FullComboCount, summary.HDPlayRecord.PhiCount),
-            [Difficulty.IN] = new(summary.INPlayRecord.ClearedCount, summary.INPlayRecord.FullComboCount, summary.INPlayRecord.PhiCount),
-            [Difficulty.AT] = new(summary.ATPlayRecord.ClearedCount, summary.ATPlayRecord.FullComboCount, summary.ATPlayRecord.PhiCount)
-        };
-        return new PhigrosPlayerInfo(
-            NickName: playerInfo.NickName ?? "Guest",
-            Rks: Math.Round(rks, 4).ToString(),
-            Intro: gameUserInfo.Intro,
-            Data: progress.Money.ToString(),
-            Challenge: progress.ChallengeModeRank,
-            PlayCounts: playCounts);
     }
 }
