@@ -1,4 +1,5 @@
 using CeruleanToolkit.Core.Helpers.Pringting;
+using CeruleanToolkit.Core.Models;
 using PhiLibrary197.Authentication;
 using PhiLibrary197.CloudSave;
 using Spectre.Console;
@@ -46,18 +47,22 @@ public sealed partial class PhigrosService
 
         AnsiConsole.MarkupLine("[blue]正在验证 sessionToken 有效性...[/]");
 
+        PhigrosPlayerInfo? pendingPlayerInfo = null;
+        config.Phigros.SessionToken = token;
+
         try
         {
-            using Save testSave = new(token, config.Phigros.IsInternational);
-            await testSave.GetSaveContextAsync(_saveIndexLatest);
+            pendingPlayerInfo = await GetPlayerInfoAsync();
         }
-        catch (ArgumentException ex)
+        catch (InvalidOperationException ex)
         {
-            AnsiConsole.MarkupLine($"[red]sessionToken 格式无效：{Markup.Escape(ex.Message)}[/]");
+            config.Phigros.SessionToken = string.Empty;
+            AnsiConsole.MarkupLine($"[red]sessionToken 验证失败：{Markup.Escape(ex.Message)}[/]");
             return 1;
         }
         catch (HttpRequestException ex)
         {
+            config.Phigros.SessionToken = string.Empty;
             // Token 无效 / 无权限 / 网络错误
             AnsiConsole.MarkupLine($"[red]sessionToken 验证失败：{Markup.Escape(ex.Message)}[/]");
             AnsiConsole.MarkupLine("[red]请检查 sessionToken 是否正确，或稍后重试（可能是网络问题）[/]");
@@ -65,6 +70,7 @@ public sealed partial class PhigrosService
         }
         catch (Exception ex)
         {
+            config.Phigros.SessionToken = string.Empty;
             // 其他异常（解密失败、格式错误等）
             AnsiConsole.MarkupLine($"[red]验证过程中发生错误：{Markup.Escape(ex.Message)}[/]");
             return 1;
@@ -72,7 +78,6 @@ public sealed partial class PhigrosService
 
         try
         {
-            config.Phigros.SessionToken = token;
             _configService.Save();
         }
         catch (Exception ex)
@@ -86,7 +91,7 @@ public sealed partial class PhigrosService
         AnsiConsole.MarkupLine("[yellow]请检查您的个人信息:\n[/]");
         try
         {
-            PhigrosPrintingHelper.ShowUserInfo(await GetPlayerInfoAsync(), _configService.GetConfig());
+            PhigrosPrintingHelper.ShowUserInfo(pendingPlayerInfo!, _configService.GetConfig());
         }
         catch (Exception ex)
         {
