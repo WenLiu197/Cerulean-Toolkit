@@ -1,5 +1,4 @@
 using CeruleanToolkit.Core.Attributes;
-using CeruleanToolkit.Core.Helpers;
 using CeruleanToolkit.Core.Interfaces;
 using CeruleanToolkit.Core.Models;
 using PhiLibrary197.CloudSave;
@@ -48,9 +47,9 @@ public sealed partial class PhigrosService : IPhigrosService
         };
         return new PhigrosPlayerInfo(
             NickName: playerInfo.NickName ?? "Guest",
-            Rks: Math.Round(rks, 4).ToString(),
+            Rks: Math.Round(rks, 4),
             Intro: gameUserInfo.Intro,
-            Data: progress.Money.ToString(),
+            Data: progress.Money,
             Challenge: progress.ChallengeModeRank,
             PlayCounts: playCounts);
     }

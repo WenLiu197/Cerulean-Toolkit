@@ -5,11 +5,14 @@ namespace CeruleanToolkit.Core.Models;
 
 public sealed record PhigrosPlayerInfo(
     string NickName,
-    string Rks,
+    double Rks,
     string Intro,
-    string Data,
+    Money Data,
     Challenge Challenge,
-    IReadOnlyDictionary<Difficulty, PhigrosPlayCount> PlayCounts);
+    IReadOnlyDictionary<Difficulty, PhigrosPlayCount> PlayCounts)
+{
+    public void d() { }
+}
 
 public sealed record PhigrosPlayCount(
     short ClearedCount,

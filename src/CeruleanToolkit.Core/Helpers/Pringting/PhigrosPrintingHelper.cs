@@ -1,3 +1,4 @@
+using CeruleanToolkit.Core.Extensions;
 using CeruleanToolkit.Core.Models;
 using PhiLibrary197.Scores;
 using Spectre.Console;
@@ -8,13 +9,12 @@ public static class PhigrosPrintingHelper
 {
     public static void ShowUserInfo(PhigrosPlayerInfo info, AppConfig config)
     {
-        string challengeModeRank = PhigrosParseHelper.ParseChallengeModeRank(info.Challenge);
         AnsiConsole.MarkupLine($"[yellow]昵称: [/]{info.NickName}");
         if (config.Phigros.ShowUserIntro)
             AnsiConsole.MarkupLine($"[yellow]简介: [/]{info.Intro}");
-        AnsiConsole.MarkupLine($"[yellow]Rks: [/]{info.Rks}");
-        AnsiConsole.MarkupLine($"[yellow]课题模式: [/]{challengeModeRank}");
-        AnsiConsole.MarkupLine($"[yellow]Data: [/]{info.Data}");
+        AnsiConsole.MarkupLine($"[yellow]Rks: [/]{info.Rks.ToString()}");
+        AnsiConsole.MarkupLine($"[yellow]课题模式: [/]{info.Challenge.ParseChallengeModeRank()}");
+        AnsiConsole.MarkupLine($"[yellow]Data: [/]{info.Data.ToString()}");
         AnsiConsole.MarkupLine($"[yellow]统计: [/]");
         Table playCountTable = BuildPlayCountTable();
         playCountTable.AddRow("EZ", info.PlayCounts[Difficulty.EZ].ClearedCount.ToString(), info.PlayCounts[Difficulty.EZ].FullComboCount.ToString(), info.PlayCounts[Difficulty.EZ].PhiCount.ToString());
@@ -34,10 +34,10 @@ public static class PhigrosPrintingHelper
         {
             i++;
             var name = p.NameOrDefault;
-            var difficulty = PhigrosParseHelper.ParseDifficulty(p.Score.Difficulty);
+            var difficulty = p.Score.Difficulty.ParseDifficulty();
             var chatConstant = p.ChartConstant.ToString();
             var rks = Math.Round(p.Rks, 1).ToString();
-            var status = PhigrosParseHelper.ParseStatus(p.Score.Status);
+            var status = p.Score.Status.ParseStatus();
             var chartScore = p.Score.Score.ToString();
             var acc = p.Score.Accuracy;
 
@@ -54,10 +54,10 @@ public static class PhigrosPrintingHelper
         {
             j++;
             var name = s.NameOrDefault;
-            var difficulty = PhigrosParseHelper.ParseDifficulty(s.Score.Difficulty);
+            var difficulty = s.Score.Difficulty.ParseDifficulty();
             var chatConstant = s.ChartConstant.ToString();
             var rks = Math.Round(s.Rks, 1).ToString();
-            var status = PhigrosParseHelper.ParseStatus(s.Score.Status);
+            var status = s.Score.Status.ParseStatus();
             var chartScore = s.Score.Score.ToString();
             var acc = Math.Round(s.Score.Accuracy, 2);
 
