@@ -8,12 +8,12 @@
 ## 推荐运行环境
 
 - 系统：Windows 11 （Windows 10 理论可以）
-- 框架：.NET 10 （本应用为 Native AOT 发布，可不安装）
+- 框架：.NET 10 及以上（本应用为 Native AOT 发布，可不安装）
 
 ## 开发环境
 
 - 系统：Windows 11 Insider Bata
-- 框架：.NET 10
+- 框架：.NET 10 及以上
 - IDE：Visual Studio 2026 Insider
 
 ## 使用方法
